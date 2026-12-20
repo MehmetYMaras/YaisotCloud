@@ -1,0 +1,35 @@
+# YaisotCloud | Berber randevu sistemi
+
+Bir berberin saç kesimi ve sakal tıraşı randevularını yöneten sisteminde hangi bileşenin kaybı ağı parçalar?
+
+## Çalıştırma
+
+Proje klasöründe PowerShell aç. Mevcut kurulumda son komut yeterli. Yeni kurulum için Python 3.14 ile üç komutu sırayla çalıştır.
+
+~~~powershell
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe main.py
+~~~
+
+## Modeli okuma
+
+[Sentetik mimari](mimari.json) bu proje için oluşturuldu. Gerçek müşteri kaydı içermez. Yük dengeleyici gelen isteği iki web sunucusundan birine iletir. İkisi de aynı randevu veritabanına ve kişilerin görünmediği hizmet görsellerine erişir. YZ geliştirme ortamı, saat başına toplam talep gibi anonim sayılarla yoğunluk tahmini çalışmasını temsil eder. Model eğitimi ve bulut kurulumu simülasyonun dışındadır.
+
+Her bileşenin tur alanı, urunler sözlüğünde üç sağlayıcının örneklerini gösterir. İki sunucu aynı ürün grubunu kullanır. Ülkeler senaryo varsayımıdır. Ürünlerin o ülkelerde sunulduğu varsayılmaz. [Google Cloud resmî karşılaştırması](https://docs.cloud.google.com/docs/get-started/aws-azure-gcp-service-comparison), erişim 20.12.2026.
+
+## Bulgular
+
+![Mimari](outputs/mimari_diyagrami.png)
+
+7 bileşen ve 9 bağlantı içinde yalnızca [veritabanı](outputs/tek_hata_noktalari.json) kaldırıldığında ağ iki parçaya ayrıldı. Yedekleme düğümü tek başına kaldı, diğer beş bileşen birbirine bağlı kaldı. İki web sunucusundan biri kaldırıldığında diğeri bağlantıları korudu. [KVKK ön kontrolü](outputs/kvkk_raporu.json) yalnızca Hollanda'daki yedeği işaretledi. Almanya'daki görsel deposu kişisel veri saklamıyor, kişisel veri saklayan veritabanı ise Türkiye'de.
+
+## Sınırlılıklar ve prova
+
+- Yönsüz bağlantılar istek yönünü ve hizmetin gerçekten çalışıp çalışmadığını ölçmez.
+- Dış kullanıcı grafın dışında kalır. Tek yük dengeleyici arızası müşteri erişimini kesebilir.
+- Yedek canlı veritabanı yerine geçmez. Kurtarma süresi ölçülmez.
+- Kontrol yalnızca kalıcı saklama işareti ile ülke koduna bakar. Hukuki uygunluk değerlendirmesi yapmaz.
+- Çizim konumları bu yedi bileşen için sabittir.
+
+Canlı denemede yedek ülkesini NL yerine TR yap. Kritik nokta aynı kalırken uyarı listesi boşalır. Denemeden sonra NL değerini geri yükle ve yeniden çalıştır. Her çalıştırma outputs dosyalarını yeniler.
