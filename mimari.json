@@ -1,0 +1,29 @@
+{
+  "proje": "YaisotCloud",
+  "kaynak": "https://docs.cloud.google.com/docs/get-started/aws-azure-gcp-service-comparison",
+  "erisim_tarihi": "2026-12-20",
+  "bilesenler": {
+    "giris": {"ad":"Yük dengeleyici", "ulke":"TR", "kisisel_veri":false, "tur":"ag"},
+    "web1": {"ad":"Web sunucusu 1", "ulke":"TR", "kisisel_veri":false, "tur":"sunucu"},
+    "web2": {"ad":"Web sunucusu 2", "ulke":"TR", "kisisel_veri":false, "tur":"sunucu"},
+    "db": {"ad":"Veritabanı", "ulke":"TR", "kisisel_veri":true, "tur":"veritabani"},
+    "depo": {"ad":"Hizmet görselleri", "ulke":"DE", "kisisel_veri":false, "tur":"depolama"},
+    "yz": {"ad":"YZ model eğitimi", "ulke":"TR", "kisisel_veri":false, "tur":"egitim"},
+    "yedek": {"ad":"Yedekleme", "ulke":"NL", "kisisel_veri":true, "tur":"yedekleme"}
+  },
+  "baglantilar": [
+    ["giris","web1"], ["giris","web2"],
+    ["web1","db"], ["web2","db"],
+    ["web1","depo"], ["web2","depo"],
+    ["web1","yz"], ["web2","yz"],
+    ["db","yedek"]
+  ],
+  "urunler": {
+    "ag": {"AWS":"Elastic Load Balancing", "Azure":"Azure Load Balancer", "Google Cloud":"Cloud Load Balancing"},
+    "sunucu": {"AWS":"Amazon EC2", "Azure":"Azure Virtual Machines", "Google Cloud":"Compute Engine"},
+    "veritabani": {"AWS":"Amazon RDS", "Azure":"Azure Database for PostgreSQL", "Google Cloud":"Cloud SQL"},
+    "depolama": {"AWS":"Amazon S3", "Azure":"Azure Blob Storage", "Google Cloud":"Cloud Storage"},
+    "egitim": {"AWS":"Amazon SageMaker Studio", "Azure":"Azure Machine Learning notebooks", "Google Cloud":"Workbench in Gemini platform"},
+    "yedekleme": {"AWS":"AWS Backup", "Azure":"Azure Backup", "Google Cloud":"Backup and DR Service"}
+  }
+}
