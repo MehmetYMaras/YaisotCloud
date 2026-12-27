@@ -20,7 +20,14 @@ Her bileşenin tur alanı, urunler sözlüğünde üç sağlayıcının örnekle
 
 ## Bulgular
 
-![Mimari](outputs/mimari_diyagrami.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="outputs/mimari_diyagrami_koyu.png">
+  <img alt="YaisotCloud mimarisinde veritabanı kritik düğümdür ve Hollanda’daki yedek inceleme gerektirir." src="outputs/mimari_diyagrami.png">
+</picture>
+
+[Açık tema](outputs/mimari_diyagrami.png) · [Koyu tema](outputs/mimari_diyagrami_koyu.png)
+
+Her çalıştırmada NetworkX ağı bir kez analiz eder. Matplotlib bağlantıları, Pillow ise simgeleri ve metinleri çizer. İki PNG de 3840 × 2160 piksel olarak kaydedilir. Kırmızı kritik düğümü, turuncu yurt dışı veri uyarısını gösterir.
 
 7 bileşen ve 9 bağlantı içinde yalnızca [veritabanı](outputs/tek_hata_noktalari.json) kaldırıldığında ağ iki parçaya ayrıldı. Yedekleme düğümü tek başına kaldı, diğer beş bileşen birbirine bağlı kaldı. İki web sunucusundan biri kaldırıldığında diğeri bağlantıları korudu. [KVKK ön kontrolü](outputs/kvkk_raporu.json) yalnızca Hollanda'daki yedeği işaretledi. Almanya'daki görsel deposu kişisel veri saklamıyor, kişisel veri saklayan veritabanı ise Türkiye'de.
 
