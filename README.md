@@ -40,3 +40,17 @@ Her çalıştırmada NetworkX ağı bir kez analiz eder. Matplotlib bağlantıla
 - Çizim konumları bu yedi bileşen için sabittir.
 
 Canlı denemede yedek ülkesini NL yerine TR yap. Kritik nokta aynı kalırken uyarı listesi boşalır. Denemeden sonra NL değerini geri yükle ve yeniden çalıştır. Her çalıştırma outputs dosyalarını yeniler.
+
+## Deneyler ve belgeler
+
+[Akış şeması](docs/akis_semasi.png) · [Geliştirme notları](NOTLAR.md) · [PDF raporu](docs/YaisotCloud.pdf) · [Sunum](sunum/YaisotCloud.pptx)
+
+`python deneyler.py` komutu aşağıdaki üç durumu bellekte karşılaştırır. Giriş dosyasını ve teslim çıktılarını değiştirmez.
+
+| Senaryo | Bağlantı | Kritik düğüm | KVKK ön uyarısı |
+|---|---:|---|---|
+| Başlangıç | 9 | Veritabanı | Yedekleme |
+| Yalnızca depo ve yedek arasına ek bağlantı | 10 | Yok | Yedekleme |
+| Yalnızca yedeğin ülkesini TR yapma | 9 | Veritabanı | Yok |
+
+Ek bağlantı bir graf deneyidir. Yedeğe yeni bir yol açmak, veritabanının işlevini diğer bileşenlere kazandırmaz.
