@@ -57,7 +57,13 @@ Her çalıştırmada NetworkX ağı bir kez analiz eder. Matplotlib bağlantıla
 - Kontrol yalnızca kalıcı saklama işareti ile ülke koduna bakar. Hukuki uygunluk değerlendirmesi yapmaz.
 - Çizim konumları bu yedi bileşen için sabittir.
 
-Canlı denemede yedek ülkesini NL yerine TR yap. Kritik nokta aynı kalırken uyarı listesi boşalır. Denemeden sonra NL değerini geri yükle ve yeniden çalıştır. Her çalıştırma outputs dosyalarını yeniler.
+Canlı denemede yedek ülkesini NL yerine TR yap. Kritik nokta aynı kalırken uyarı listesi boşalır. Denemeden sonra NL değerini geri yükle ve yeniden çalıştır. Yalnızca `python main.py` komutu `outputs/` içindeki teslim dosyalarını yeniler. Arayüzde aynı deneyi yaptıysan **Sıfırla** düğmesiyle başlangıca dön.
+
+## Veritabanı kapalıyken
+
+![Veritabanı devre dışıyken iki parçaya ayrılan ağ](sunum/veritabani_kapali.png)
+
+Veritabanını kapatınca altı etkin bileşen iki parça oluşturur. Kritik düğüm sayacı artık sıfırdır. Kalan düğümlerden hiçbiri çıkarıldığında parça sayısı ikinin üzerine çıkmaz.
 
 ## Deneyler ve belgeler
 
