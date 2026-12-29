@@ -12,6 +12,17 @@ py -m venv .venv
 .\.venv\Scripts\python.exe main.py
 ~~~
 
+### Görsel uygulama
+
+Windows üzerinde `.\.venv\Scripts\python.exe uygulama.py` ile analizi çalıştırıp sonuç penceresini aç. Sol alttan temayı seç. F11 tam ekranı açar, Esc pencereye döner. JSON dosyasını değiştirirsen pencereyi kapatıp komutu tekrar çalıştır.
+
+- `main.py` grafı kurar, kritik düğümleri ve KVKK ön uyarılarını bulur. `diyagram.py` aynı klasörde bulunmalıdır.
+- `diyagram.py` bağlantıları, simgeleri ve iki renk temasını çizer.
+- `uygulama.py` sonuçları Tkinter penceresinde gösterir. Penceresiz kullanım için `main.py` yeterlidir.
+- `deneyler.py` üç senaryoda tek tek düğüm çıkarma sonuçlarını NetworkX ile karşılaştırır.
+
+[Arıza etkisi tablosu](outputs/ariza_etkisi.csv) her satırda bir düğümün kaldırılmasını gösterir. Veritabanı satırındaki 5 + 1, beş düğümlük ana grup ile tek başına kalan yedeği ifade eder. Program bu CSV ile birlikte iki PNG ve iki JSON dosyası üretir.
+
 ## Modeli okuma
 
 [Sentetik mimari](mimari.json) bu proje için oluşturuldu. Gerçek müşteri kaydı içermez. Yük dengeleyici gelen isteği iki web sunucusundan birine iletir. İkisi de aynı randevu veritabanına ve kişilerin görünmediği hizmet görsellerine erişir. YZ geliştirme ortamı, saat başına toplam talep gibi anonim sayılarla yoğunluk tahmini çalışmasını temsil eder. Model eğitimi ve bulut kurulumu simülasyonun dışındadır.
