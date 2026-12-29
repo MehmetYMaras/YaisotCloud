@@ -84,7 +84,7 @@ def analiz_kaydet(veri, klasor):
     klasor.mkdir(exist_ok=True)
     # Aynı analizi iki farklı renk paletiyle çiz.
     for koyu in (False, True):
-        mimari_ciz(graf, bilesenler, kritik, uyarilar, koyu, klasor, veri.get("konum"))
+        mimari_ciz(graf, bilesenler, kritik, uyarilar, koyu, klasor)
     json_kaydet("tek_hata_noktalari.json", {kod: adlar[kod] for kod in kritik}, klasor)
     json_kaydet("kvkk_raporu.json", uyarilar, klasor)
     csv_kaydet(etkiler, klasor)
