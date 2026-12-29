@@ -54,8 +54,8 @@ def ariza_etkisi(graf):
     return sonuclar
 
 
-def csv_kaydet(sonuclar):
-    with (CIKTI / "ariza_etkisi.csv").open(
+def csv_kaydet(sonuclar, klasor):
+    with (klasor / "ariza_etkisi.csv").open(
         "w", encoding="utf-8-sig", newline=""
     ) as dosya:
         tablo = csv.writer(dosya, delimiter=";", lineterminator="\n")
@@ -63,14 +63,13 @@ def csv_kaydet(sonuclar):
         tablo.writerows(sonuclar)
 
 
-def json_kaydet(dosya, sonuc):
+def json_kaydet(dosya, sonuc, klasor):
     metin = json.dumps(sonuc, ensure_ascii=False, indent=2)
-    (CIKTI / dosya).write_text(metin, encoding="utf-8", newline="\n")
+    (klasor / dosya).write_text(metin, encoding="utf-8", newline="\n")
 
 
-def main():
-    # 1. JSON dosyasını oku ve bileşenlerin adlarını eşleştir.
-    veri = json.loads((KOK / "mimari.json").read_text(encoding="utf-8-sig"))
+def analiz_kaydet(veri, klasor):
+    """Verilen senaryonun iki diyagramını ve üç raporunu üret."""
     bilesenler = veri["bilesenler"]
     adlar = {kod: bilgi["ad"] for kod, bilgi in bilesenler.items()}
 
@@ -82,13 +81,20 @@ def main():
     # 3. Her bileşenin kaybını ayrı bir kopyada sınayarak sonucu doğrula.
     etkiler = ariza_etkisi(graf)
 
-    CIKTI.mkdir(exist_ok=True)
+    klasor.mkdir(exist_ok=True)
     # Aynı analizi iki farklı renk paletiyle çiz.
     for koyu in (False, True):
-        mimari_ciz(graf, bilesenler, kritik, uyarilar, koyu, CIKTI)
-    json_kaydet("tek_hata_noktalari.json", {kod: adlar[kod] for kod in kritik})
-    json_kaydet("kvkk_raporu.json", uyarilar)
-    csv_kaydet(etkiler)
+        mimari_ciz(graf, bilesenler, kritik, uyarilar, koyu, klasor)
+    json_kaydet("tek_hata_noktalari.json", {kod: adlar[kod] for kod in kritik}, klasor)
+    json_kaydet("kvkk_raporu.json", uyarilar, klasor)
+    csv_kaydet(etkiler, klasor)
+    return graf, kritik, uyarilar
+
+
+def main():
+    veri = json.loads((KOK / "mimari.json").read_text(encoding="utf-8-sig"))
+    adlar = {kod: b["ad"] for kod, b in veri["bilesenler"].items()}
+    graf, kritik, uyarilar = analiz_kaydet(veri, CIKTI)
     print("YaisotCloud | Bileşen:", len(graf), "| Bağlantı:", graf.number_of_edges())
     print("Kritik noktalar:", [adlar[kod] for kod in kritik])
     print(

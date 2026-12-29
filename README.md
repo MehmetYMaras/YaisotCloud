@@ -14,11 +14,18 @@ py -m venv .venv
 
 ### Görsel uygulama
 
-Windows üzerinde `.\.venv\Scripts\python.exe uygulama.py` ile analizi çalıştırıp sonuç penceresini aç. Sol alttan temayı seç. F11 tam ekranı açar, Esc pencereye döner. JSON dosyasını değiştirirsen pencereyi kapatıp komutu tekrar çalıştır.
+Windows'ta `.\.venv\Scripts\python.exe uygulama.py` ile etkileşimli analizi aç. F11 tam ekranı açar, Esc pencereye döner.
+
+1. Diyagramda **Veritabanı** kutusunu seç ve **Devre dışı bırak** düğmesine bas. Ağ iki parçaya ayrılır. Yeniden etkinleştirince bağlantılar geri gelir.
+2. **Yedekleme** kutusunu seç. Sağdaki **Hizmet görselleri** satırında **+ Ekle** seçeneğine bas. Yeni bağlantı, veritabanının kritik düğüm olma durumunu kaldırır. **− Kaldır** ile geri al.
+3. Yedeğin ülkesini Türkiye yap veya kişisel veri düğmesini kapat. Uyarı kalkar. Bu deney yalnızca etkin bileşenlerin beyan edilen konum ve veri bilgilerini inceler. Bir sunucuyu kapatmak depolanan veriyi silmez.
+4. **Dışa aktar** etkin mimariyi, iki diyagramı, iki JSON raporunu ve arıza CSV’sini ayrı bir ZIP dosyasına kaydeder. **Sıfırla** açılış durumunu geri getirir.
+
+Değişiklikler bellekte kalır. Ana JSON dosyası ve teslim çıktıları etkilenmez. Ağa yeni bir yol eklemek, hizmetin kesintisiz çalışacağını garanti etmez.
 
 - `main.py` grafı kurar, kritik düğümleri ve KVKK ön uyarılarını bulur. `diyagram.py` aynı klasörde bulunmalıdır.
 - `diyagram.py` bağlantıları, simgeleri ve iki renk temasını çizer.
-- `uygulama.py` sonuçları Tkinter penceresinde gösterir. Penceresiz kullanım için `main.py` yeterlidir.
+- `uygulama.py` Tkinter ile senaryoları düzenler ve analiz sonuçlarını anında gösterir. Penceresiz kullanım için `main.py` yeterlidir.
 - `deneyler.py` üç senaryoda tek tek düğüm çıkarma sonuçlarını NetworkX ile karşılaştırır.
 
 [Arıza etkisi tablosu](outputs/ariza_etkisi.csv) her satırda bir düğümün kaldırılmasını gösterir. Veritabanı satırındaki 5 + 1, beş düğümlük ana grup ile tek başına kalan yedeği ifade eder. Program bu CSV ile birlikte iki PNG ve iki JSON dosyası üretir.
