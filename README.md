@@ -16,6 +16,8 @@ py -m venv .venv
 
 Windows'ta `.\.venv\Scripts\python.exe uygulama.py` ile etkileşimli analizi aç. F11 tam ekranı açar, Esc pencereye döner.
 
+Bileşeni taşımak için sol tuşla sürükle. Başka bir kutunun üzerine bırakırsan ikisi yer değiştirir. Konumlar analiz sonucunu etkilemez. Değişen düzeni saklamak için **Dışa aktar** seçeneğini kullan. ZIP içindeki iki PNG ve `mimari.json` yeni konumları içerir.
+
 1. Diyagramda **Veritabanı** kutusunu seç ve **Devre dışı bırak** düğmesine bas. Ağ iki parçaya ayrılır. Yeniden etkinleştirince bağlantılar geri gelir.
 2. **Yedekleme** kutusunu seç. Sağdaki **Hizmet görselleri** satırında **+ Ekle** seçeneğine bas. Yeni bağlantı, veritabanının kritik düğüm olma durumunu kaldırır. **− Kaldır** ile geri al.
 3. Yedeğin ülkesini Türkiye yap veya kişisel veri düğmesini kapat. Uyarı kalkar. Bu deney yalnızca etkin bileşenlerin beyan edilen konum ve veri bilgilerini inceler. Bir sunucuyu kapatmak depolanan veriyi silmez.
@@ -55,7 +57,7 @@ Her çalıştırmada NetworkX ağı bir kez analiz eder. Matplotlib bağlantıla
 - Dış kullanıcı grafın dışında kalır. Tek yük dengeleyici arızası müşteri erişimini kesebilir.
 - Yedek canlı veritabanı yerine geçmez. Kurtarma süresi ölçülmez.
 - Kontrol yalnızca kalıcı saklama işareti ile ülke koduna bakar. Hukuki uygunluk değerlendirmesi yapmaz.
-- Çizim konumları bu yedi bileşen için sabittir.
+- Başlangıç düzeni yedi bileşene göre tasarlandı. Serbest yerleşimde bazı bağlantılar kesişebilir.
 
 Canlı denemede yedek ülkesini NL yerine TR yap. Kritik nokta aynı kalırken uyarı listesi boşalır. Denemeden sonra NL değerini geri yükle ve yeniden çalıştır. Yalnızca `python main.py` komutu `outputs/` içindeki teslim dosyalarını yeniler. Arayüzde aynı deneyi yaptıysan **Sıfırla** düğmesiyle başlangıca dön.
 

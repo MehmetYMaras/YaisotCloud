@@ -30,7 +30,36 @@ def aciklamalar(graf, bilesenler, kritik, uyarilar):
     return analiz, mesaj
 
 
-def baglanti_zemini(graf, pos, crit, bg, wire, red):
+def serbest_yol(konum, a, b):
+    """Oransal koordinatlarla kutulara çarpmayan ilk kısa yolu seç."""
+    x, y = konum[a]
+    u, v = konum[b]
+    # Yakın kutularda doğrudan çizgi, ortak görünen hatları önler.
+    yollar = [[(x, y), (u, v)], [(x, y), (u, y), (u, v)], [(x, y), (x, v), (u, v)]]
+    for ara in ((y + v) / 2, 0.33, 0.67, 0.02, 0.98):
+        yollar.append([(x, y), (x, ara), (u, ara), (u, v)])
+    for ara in ((x + u) / 2, 0.01, 0.99):
+        yollar.append([(x, y), (ara, y), (ara, v), (u, v)])
+
+    def engel(yol):
+        for (x1, y1), (x2, y2) in zip(yol, yol[1:]):
+            for kod, (cx, cy) in konum.items():
+                if kod in (a, b):
+                    continue
+                if (
+                    min(x1, x2) - 0.098 < cx < max(x1, x2) + 0.098
+                    and min(y1, y2) - 0.135 < cy < max(y1, y2) + 0.135
+                ):
+                    return True
+        return False
+
+    for yol in yollar:
+        if not engel(yol):
+            return yol
+    return [(x, y), (u, v)]
+
+
+def baglanti_zemini(graf, pos, crit, bg, wire, red, serbest):
     # Matplotlib, her kenarı 1920 x 1080 tasarım alanında bir kez çizer.
     fig = Figure(figsize=(16, 9), dpi=360, facecolor=bg)
     canvas = FigureCanvasAgg(fig)
@@ -44,6 +73,15 @@ def baglanti_zemini(graf, pos, crit, bg, wire, red):
         x, y = pos[b]
         yol = [(u, z), (x, y)]
         renk = wire
+        if serbest:
+            noktalar = serbest_yol(serbest, a, b)
+            ax.plot(
+                [1920 * i for i, j in noktalar],
+                [245 + 640 * j for i, j in noktalar],
+                color=wire,
+                linewidth=2.4,
+            )
+            continue
         if a.startswith("web") and not b.startswith("web"):
             yon = 1 if z < y else -1
             if b in ("depo", "yz"):
@@ -71,7 +109,7 @@ def baglanti_zemini(graf, pos, crit, bg, wire, red):
     ).convert("RGB")
 
 
-def mimari_ciz(graf, bilesenler, crit, warn, dark, klasor):
+def mimari_ciz(graf, bilesenler, crit, warn, dark, klasor, konum=None):
     # Kenarlar ve yazılar küçültüldüğünde pürüzsüz kalsın.
     S = 3
     bg, ink, sub, card, edge, wire, blue, red, gold, green, purple = (
@@ -113,7 +151,12 @@ def mimari_ciz(graf, bilesenler, crit, warn, dark, klasor):
         "web1": (780, 348),
         "web2": (780, 782),
     }
-    im = baglanti_zemini(graf, pos, crit, bg, wire, red)
+    if konum:
+        # Başlık ve alt analiz kutuları arasında kalan çizim alanı.
+        pos = {
+            k: (round(1920 * x), round(245 + 640 * y)) for k, (x, y) in konum.items()
+        }
+    im = baglanti_zemini(graf, pos, crit, bg, wire, red, konum)
     d = ImageDraw.Draw(im)
 
     # Windows'ta Segoe UI, diğer sistemlerde Matplotlib'in yazı tipi.
@@ -264,7 +307,7 @@ def mimari_ciz(graf, bilesenler, crit, warn, dark, klasor):
             limit=w - 110,
         )
         text(l + 99, y + 21, aciklama, 22, c if vurgu else sub, vurgu, limit=w - 110)
-        if y == 565 and key != "yedek":
+        if not konum and y == 565 and key != "yedek":
             for web, sy in [("web1", -63), ("web2", 63)]:
                 if graf.has_edge(key, web):
                     dot(x, y + sy, 6, wire)

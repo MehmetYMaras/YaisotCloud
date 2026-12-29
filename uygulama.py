@@ -8,6 +8,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile, ZIP_DEFLATED
 import networkx as nx
+from diyagram import serbest_yol
 from main import (
     KOK,
     graf_olustur,
@@ -51,6 +52,7 @@ class Senaryo:
         self.bilgi = deepcopy(self.ilk["bilesenler"])
         self.ag = graf_olustur(self.ilk)
         self.kapali = set()
+        self.konum = KONUM.copy()
 
     def etkinlik(self, kod):
         self.kapali.symmetric_difference_update({kod})
@@ -73,6 +75,9 @@ class Senaryo:
         veri = deepcopy(self.ilk)
         veri["bilesenler"] = {k: self.bilgi[k] for k in graf}
         veri["baglantilar"] = list(graf.edges)
+        # Konumlar yalnızca görselleştirmeyi etkiler.
+        if self.konum != KONUM:
+            veri["konum"] = {k: self.konum[k] for k in graf}
         with TemporaryDirectory() as tmp:
             klasor = Path(tmp)
             analiz_kaydet(veri, klasor)
@@ -95,7 +100,14 @@ class Uygulama:
         self.c.pack(fill="both", expand=True)
         self.ulke = ttk.Combobox(pencere, state="readonly", font=("Segoe UI", -16))
         self.ulke.bind("<<ComboboxSelected>>", self.ulke_degistir)
+        self.surukleme = None
         self.c.bind("<Configure>", self.ciz)
+        self.c.bind("<B1-Motion>", self.tasi)
+        self.c.bind("<ButtonRelease-1>", self.birak)
+        for kod in KONUM:
+            self.c.tag_bind(kod, "<Button-1>", lambda e, k=kod: self.tut(e, k))
+            self.c.tag_bind(kod, "<Enter>", lambda e: self.c.config(cursor="fleur"))
+            self.c.tag_bind(kod, "<Leave>", lambda e: self.c.config(cursor=""))
         self.p.bind(
             "<F11>",
             lambda e: self.p.attributes(
@@ -106,6 +118,50 @@ class Uygulama:
 
     def sec(self, kod):
         self.secili = kod
+        self.ciz()
+
+    def tut(self, olay, kod):
+        self.surukleme = (olay.x, olay.y, self.s.konum[kod])
+        self.sec(kod)
+        self.c.tag_raise(kod)
+
+    def tasi(self, olay):
+        if not self.surukleme:
+            return
+        x, y, (ilk_x, ilk_y) = self.surukleme
+        dx, dy = olay.x - x, olay.y - y
+        if abs(dx) + abs(dy) < 4:
+            dx = dy = 0
+        # Oran kullanınca pencere boyutu değişse de yerleşim korunur.
+        w, ust, h = self.alan
+        yeni_x = max(0.105, min(0.895, ilk_x + dx / w))
+        yeni_y = max(0.16, min(0.84, ilk_y + dy / h))
+        eski_x, eski_y = self.s.konum[self.secili]
+        self.s.konum[self.secili] = (yeni_x, yeni_y)
+        self.c.move(self.secili, (yeni_x - eski_x) * w, (yeni_y - eski_y) * h)
+        self.baglantilari_ciz()
+
+    def birak(self, olay):
+        if not self.surukleme:
+            return
+        _, _, ilk = self.surukleme
+        self.surukleme = None
+        x, y = self.s.konum[self.secili]
+        if (x, y) == ilk:
+            return
+        # Bir kutunun üzerine bırakılırsa yer değiştir. İki kutunun arasına
+        # sığmazsa eski konumuna dön.
+        cakisan = [
+            k
+            for k, (a, b) in self.s.konum.items()
+            if k != self.secili and abs(a - x) < 0.19 and abs(b - y) < 0.28
+        ]
+        if len(cakisan) == 1:
+            diger = cakisan[0]
+            self.s.konum[self.secili] = self.s.konum[diger]
+            self.s.konum[diger] = ilk
+        elif cakisan:
+            self.s.konum[self.secili] = ilk
         self.ciz()
 
     def ulke_degistir(self, event):
@@ -285,14 +341,18 @@ class Uygulama:
         self.ozet(alan, h)
         self.panel(alan, h, kenar)
 
-    def harita(self, w, ust, h):
-        konum = {k: (w * x, ust + h * y) for k, (x, y) in KONUM.items()}
+    def baglantilari_ciz(self):
+        w, ust, h = self.alan
+        self.c.delete("hat")
+        konum = {k: (w * x, ust + h * y) for k, (x, y) in self.s.konum.items()}
         for a, b in self.g.edges:
             x, y = konum[a]
             u, v = konum[b]
             renk = self.mavi if self.secili in (a, b) else self.soluk
             yol = [x, y, u, v]
-            if y == v and abs(x - u) > w * 0.24:
+            if self.s.konum[a] != KONUM[a] or self.s.konum[b] != KONUM[b]:
+                yol = [(w * i, ust + h * j) for i, j in serbest_yol(self.s.konum, a, b)]
+            elif y == v and abs(x - u) > w * 0.24:
                 ara = ust + h * (0.68 if "yedek" in (a, b) else 0.32)
                 yol = [x, y, x, ara, u, ara, u, v]
             elif y != v and x != u:
@@ -307,7 +367,15 @@ class Uygulama:
                     else:
                         u += (1 if x > u else -1) * w * 0.045
                     yol = [x, y, x, ara, u, ara, u, v]
-            self.c.create_line(*yol, fill=renk, width=3 if self.secili in (a, b) else 2)
+            self.c.create_line(
+                *yol, tags="hat", fill=renk, width=3 if self.secili in (a, b) else 2
+            )
+        self.c.tag_lower("hat")
+        return konum
+
+    def harita(self, w, ust, h):
+        self.alan = (w, ust, h)
+        konum = self.baglantilari_ciz()
         for k, (x, y) in konum.items():
             b = self.s.bilgi[k]
             kapali = k in self.s.kapali
@@ -326,7 +394,7 @@ class Uygulama:
             gen = min(244, w * 0.181)
             boy = min(94, h * 0.26)
             if k == self.secili:
-                self.kutu(
+                cerceve = self.kutu(
                     x - gen / 2 - 5,
                     y - boy / 2 - 5,
                     gen + 10,
@@ -335,6 +403,7 @@ class Uygulama:
                     self.mavi,
                     16,
                 )
+                self.c.addtag_withtag(k, cerceve)
             kutu = self.kutu(
                 x - gen / 2,
                 y - boy / 2,
@@ -361,7 +430,8 @@ class Uygulama:
                 True,
                 True,
             )
-            self.tikla([kutu, ad, alt], lambda k=k: self.sec(k))
+            for parca in (kutu, ad, alt):
+                self.c.addtag_withtag(k, parca)
 
     def ozet(self, w, h):
         for i, (etiket, kodlar, renk) in enumerate(
@@ -401,7 +471,7 @@ class Uygulama:
         self.metin(
             22,
             h - 21,
-            "Düzenlemek için bileşene tıkla.   •   F11 tam ekran   •   Esc pencereye dön",
+            "Tıkla ve seç   •   Sürükle ve taşı   •   Üst üste bırak ve yer değiştir   •   F11 tam ekran",
             14,
             self.soluk,
         )
